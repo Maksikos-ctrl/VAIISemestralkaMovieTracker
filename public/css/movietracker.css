@@ -398,3 +398,15 @@ main { flex: 1; padding-block: 1.5rem 2.5rem; }
     .actions .btn { flex: 1; }
     .pagination { justify-content: center; }
 }
+
+/* ===== Formulár filmu a pomocné štýly pre CRUD ===== */
+.movie-form { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+.movie-form label { font-weight: 600; margin-top: 6px; }
+.movie-form input, .movie-form select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+.form-actions { display: flex; gap: 10px; margin-top: 14px; }
+.form-errors { border-color: var(--primary); color: var(--primary); margin-bottom: 12px; }
+.form-errors ul { margin: 0; padding-left: 18px; }
+.actions form { display: inline; margin: 0; }
+a.tab { text-decoration: none; display: inline-block; color: inherit; }
+a.tab.active { color: #fff; }
+.status { font-size: .9rem; }

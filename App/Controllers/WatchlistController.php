@@ -2,16 +2,14 @@
 
 namespace App\Controllers;
 
+use App\Models\Movie;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
 /**
  * Class WatchlistController
- * Obsluhuje stránku „Môj zoznam“ – osobný zoznam filmov používateľa.
- *
- * Zatiaľ pracuje so statickými ukážkovými dátami. V ďalších úlohách ich nahradí
- * model načítaný z databázy.
+ * Obsluhuje stránku „Môj zoznam“ – CRUD nad entitou Movie.
  *
  * Čiastočne vygenerované pomocou AI (Claude), upravené.
  *
@@ -20,43 +18,117 @@ use Framework\Http\Responses\Response;
 class WatchlistController extends BaseController
 {
     /**
-     * Zobrazí zoznam filmov používateľa.
-     *
-     * @return Response HTML odpoveď s pohľadom Watchlist/index.view.php
+     * READ – zoznam filmov z databázy, voliteľne filtrovaný podľa stavu (?status=...).
      */
     public function index(Request $request): Response
     {
-        // Možné stavy záznamu v zozname
-        $statuses = ['Chcem vidieť', 'Pozerám', 'Videl som'];
+        $filter = $request->get('status');
+        if (is_string($filter) && in_array($filter, Movie::STATUSES, true)) {
+            $movies = Movie::getAll('status = ?', [$filter], 'id DESC');
+        } else {
+            $filter = null;
+            $movies = Movie::getAll(null, [], 'id DESC');
+        }
 
-        // Ukážkové dáta (rating: 1–5 alebo null, ak film nie je ohodnotený)
-        $movies = [
-            [
-                'title' => 'Inception',
-                'year' => 2010,
-                'genres' => ['Sci-Fi', 'Triler'],
-                'status' => 'Videl som',
-                'rating' => 5,
-                'note' => 'Skvelý koniec, treba pozrieť znova.',
-            ],
-            [
-                'title' => 'Dune: Part Two',
-                'year' => 2024,
-                'genres' => ['Sci-Fi', 'Dobrodružný'],
-                'status' => 'Pozerám',
-                'rating' => 4,
-                'note' => '',
-            ],
-            [
-                'title' => 'The Godfather',
-                'year' => 1972,
-                'genres' => ['Krimi', 'Dráma'],
-                'status' => 'Chcem vidieť',
-                'rating' => null,
-                'note' => '',
-            ],
-        ];
+        // Štatistiky pre hlavičku stránky
+        $counts = [];
+        foreach (Movie::STATUSES as $status) {
+            $counts[$status] = Movie::getCount('status = ?', [$status]);
+        }
+        $total = Movie::getCount();
+        $rated = Movie::executeRawSQL('SELECT AVG(rating) AS avg FROM movies WHERE rating IS NOT NULL');
+        $average = $rated[0]['avg'] ?? null;
 
-        return $this->html(compact('movies', 'statuses'));
+        return $this->html(compact('movies', 'filter', 'counts', 'total', 'average'));
+    }
+
+    /**
+     * CREATE – GET zobrazí prázdny formulár, POST uloží nový film.
+     */
+    public function create(Request $request): Response
+    {
+        $movie = new Movie();
+        $errors = [];
+
+        if ($request->isPost()) {
+            $errors = $this->fillAndValidate($movie, $request);
+            if (!$errors) {
+                $movie->save();
+                return $this->redirect($this->url('watchlist.index'));
+            }
+        }
+
+        return $this->html(['movie' => $movie, 'errors' => $errors, 'isEdit' => false], 'form');
+    }
+
+    /**
+     * UPDATE – GET zobrazí formulár s údajmi filmu (?id=...), POST uloží zmeny.
+     */
+    public function edit(Request $request): Response
+    {
+        $movie = Movie::getOne($request->get('id'));
+        if ($movie === null) {
+            return $this->redirect($this->url('watchlist.index'));
+        }
+        $errors = [];
+
+        if ($request->isPost()) {
+            $errors = $this->fillAndValidate($movie, $request);
+            if (!$errors) {
+                $movie->save();
+                return $this->redirect($this->url('watchlist.index'));
+            }
+        }
+
+        return $this->html(['movie' => $movie, 'errors' => $errors, 'isEdit' => true], 'form');
+    }
+
+    /**
+     * DELETE – odstráni film (iba POST, aby ho nešlo zmazať obyčajným odkazom).
+     */
+    public function delete(Request $request): Response
+    {
+        if ($request->isPost()) {
+            $movie = Movie::getOne($request->post('id'));
+            $movie?->delete();
+        }
+        return $this->redirect($this->url('watchlist.index'));
+    }
+
+    /**
+     * Prenesie údaje z formulára do modelu a základne ich skontroluje.
+     * (Pokročilá validácia nie je súčasťou tejto úlohy.)
+     *
+     * @return string[] chybové hlášky (prázdne pole = všetko v poriadku)
+     */
+    private function fillAndValidate(Movie $movie, Request $request): array
+    {
+        $errors = [];
+
+        $movie->title = trim((string)$request->post('title'));
+        $movie->genres = trim((string)$request->post('genres'));
+        $movie->note = trim((string)$request->post('note'));
+        $movie->status = (string)$request->post('status');
+
+        $year = $request->post('year');
+        $movie->year = is_numeric($year) ? (int)$year : null;
+
+        $rating = $request->post('rating');
+        $movie->rating = ($rating === '' || $rating === null) ? null : (int)$rating;
+
+        if ($movie->title === '') {
+            $errors[] = 'Názov filmu je povinný.';
+        }
+        if ($movie->year === null || $movie->year < 1888 || $movie->year > 2100) {
+            $errors[] = 'Rok musí byť číslo v rozsahu 1888 – 2100.';
+        }
+        if (!in_array($movie->status, Movie::STATUSES, true)) {
+            $errors[] = 'Neplatný stav.';
+        }
+        if ($movie->rating !== null && ($movie->rating < 1 || $movie->rating > 5)) {
+            $errors[] = 'Hodnotenie musí byť 1 až 5.';
+        }
+
+        return $errors;
     }
 }
