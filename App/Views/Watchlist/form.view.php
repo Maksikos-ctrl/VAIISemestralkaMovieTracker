@@ -10,6 +10,7 @@ use App\Models\Movie;
 /** @var Movie $movie */
 /** @var string[] $errors */
 /** @var bool $isEdit */
+/** @var \App\Models\Collection[] $collections */
 /** @var \Framework\Support\LinkGenerator $link */
 
 $action = $isEdit ? $link->url('watchlist.edit', ['id' => $movie->id]) : $link->url('watchlist.create');
@@ -50,6 +51,14 @@ $action = $isEdit ? $link->url('watchlist.edit', ['id' => $movie->id]) : $link->
         <option value="">— bez hodnotenia —</option>
         <?php for ($i = 1; $i <= 5; $i++) { ?>
             <option value="<?= $i ?>"<?= $movie->rating === $i ? ' selected' : '' ?>><?= $i ?> / 5</option>
+        <?php } ?>
+    </select>
+
+    <label for="collectionId">Kolekcia</label>
+    <select id="collectionId" name="collectionId">
+        <option value="">— žiadna —</option>
+        <?php foreach ($collections as $collection) { ?>
+            <option value="<?= (int)$collection->id ?>"<?= $movie->collectionId === $collection->id ? ' selected' : '' ?>><?= e($collection->name) ?></option>
         <?php } ?>
     </select>
 

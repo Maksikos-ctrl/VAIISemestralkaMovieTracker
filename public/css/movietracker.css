@@ -410,3 +410,7 @@ main { flex: 1; padding-block: 1.5rem 2.5rem; }
 a.tab { text-decoration: none; display: inline-block; color: inherit; }
 a.tab.active { color: #fff; }
 .status { font-size: .9rem; }
+
+/* ===== Kolekcie ===== */
+.in-collection { display: block; margin-top: 4px; color: var(--primary); }
+.card .actions { display: flex; gap: 8px; margin-top: 12px; }

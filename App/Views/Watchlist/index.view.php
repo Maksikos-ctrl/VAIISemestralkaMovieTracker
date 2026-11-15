@@ -56,6 +56,10 @@ use App\Models\Movie;
                             <li class="chip"><?= e($genre) ?></li>
                         <?php } ?>
                     </ul>
+                    <?php $collection = $movie->getCollection(); ?>
+                    <?php if ($collection) { ?>
+                        <small class="in-collection">📁 <?= e($collection->name) ?></small>
+                    <?php } ?>
                 </div>
                 <div class="status"><?= e($movie->status) ?></div>
                 <div class="rating">

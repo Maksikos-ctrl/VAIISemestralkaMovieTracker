@@ -25,6 +25,16 @@ class Movie extends Model
     public ?string $status = self::STATUSES[0];
     public ?int $rating = null;
     public ?string $note = '';
+    /** Cudzí kľúč na kolekciu (1:N), null = film nie je v žiadnej kolekcii. */
+    public ?int $collectionId = null;
+
+    /**
+     * Kolekcia, do ktorej film patrí (alebo null).
+     */
+    public function getCollection(): ?Collection
+    {
+        return $this->collectionId === null ? null : $this->getOneRelated(Collection::class);
+    }
 
     /**
      * Žánre ako pole (v databáze sú uložené ako text oddelený čiarkou).

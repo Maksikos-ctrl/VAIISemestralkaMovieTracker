@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\Collection;
 use App\Models\Movie;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
@@ -58,7 +59,7 @@ class WatchlistController extends BaseController
             }
         }
 
-        return $this->html(['movie' => $movie, 'errors' => $errors, 'isEdit' => false], 'form');
+        return $this->html(['movie' => $movie, 'errors' => $errors, 'isEdit' => false, 'collections' => Collection::getAll(null, [], 'name')], 'form');
     }
 
     /**
@@ -80,7 +81,7 @@ class WatchlistController extends BaseController
             }
         }
 
-        return $this->html(['movie' => $movie, 'errors' => $errors, 'isEdit' => true], 'form');
+        return $this->html(['movie' => $movie, 'errors' => $errors, 'isEdit' => true, 'collections' => Collection::getAll(null, [], 'name')], 'form');
     }
 
     /**
@@ -116,6 +117,12 @@ class WatchlistController extends BaseController
         $rating = $request->post('rating');
         $movie->rating = ($rating === '' || $rating === null) ? null : (int)$rating;
 
+        $collectionId = $request->post('collectionId');
+        $movie->collectionId = ($collectionId === '' || $collectionId === null) ? null : (int)$collectionId;
+
+        if ($movie->collectionId !== null && Collection::getOne($movie->collectionId) === null) {
+            $errors[] = 'Vybraná kolekcia neexistuje.';
+        }
         if ($movie->title === '') {
             $errors[] = 'Názov filmu je povinný.';
         }

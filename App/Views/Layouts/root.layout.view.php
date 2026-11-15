@@ -45,6 +45,7 @@ $current = isset($_GET['c']) && is_string($_GET['c']) && trim($_GET['c']) !== ''
                 <ul>
                     <li><a href="<?= $link->url('home.index') ?>"<?= $current === 'home' ? ' aria-current="page"' : '' ?>>Katalóg</a></li>
                     <li><a href="<?= $link->url('watchlist.index') ?>"<?= $current === 'watchlist' ? ' aria-current="page"' : '' ?>>Môj zoznam</a></li>
+                    <li><a href="<?= $link->url('collection.index') ?>"<?= $current === 'collection' ? ' aria-current="page"' : '' ?>>Kolekcie</a></li>
                     <li><a href="#">Profil</a></li>
                 </ul>
             </nav>
