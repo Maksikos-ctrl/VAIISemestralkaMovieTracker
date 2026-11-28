@@ -29,7 +29,7 @@ $action = $isEdit ? $link->url('watchlist.edit', ['id' => $movie->id]) : $link->
     </div>
 <?php } ?>
 
-<form class="card movie-form" method="post" action="<?= $action ?>">
+<form class="card movie-form" data-movie-form method="post" action="<?= $action ?>">
     <label for="title">Názov</label>
     <input id="title" name="title" type="text" maxlength="150" required value="<?= e($movie->title) ?>">
 
@@ -53,6 +53,7 @@ $action = $isEdit ? $link->url('watchlist.edit', ['id' => $movie->id]) : $link->
             <option value="<?= $i ?>"<?= $movie->rating === $i ? ' selected' : '' ?>><?= $i ?> / 5</option>
         <?php } ?>
     </select>
+    <small id="rating-preview" class="hint"></small>
 
     <label for="collectionId">Kolekcia</label>
     <select id="collectionId" name="collectionId">
@@ -64,6 +65,7 @@ $action = $isEdit ? $link->url('watchlist.edit', ['id' => $movie->id]) : $link->
 
     <label for="note">Poznámka</label>
     <input id="note" name="note" type="text" maxlength="255" value="<?= e($movie->note) ?>">
+    <small id="note-counter" class="hint"></small>
 
     <div class="form-actions">
         <button class="btn btn-primary" type="submit"><?= $isEdit ? 'Uložiť zmeny' : 'Pridať' ?></button>

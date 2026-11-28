@@ -38,7 +38,20 @@ use App\Models\Movie;
                     (<?= $counts[$status] ?>)</a>
             <?php } ?>
         </div>
+        <div class="filters">
+            <label class="sr-only" for="search">Hľadať v zozname</label>
+            <input id="search" type="search" placeholder="🔍 Hľadať v zozname…">
+            <label class="sr-only" for="sort">Zoradiť podľa</label>
+            <select id="sort">
+                <option value="">Zoradiť: Dátum pridania</option>
+                <option value="title">Zoradiť: Názov</option>
+                <option value="year">Zoradiť: Rok (najnovšie)</option>
+                <option value="rating">Zoradiť: Hodnotenie</option>
+            </select>
+        </div>
     </div>
+    <p id="movie-count" class="count" aria-live="polite"></p>
+    <p id="no-results" class="placeholder" hidden>Žiadny film nezodpovedá hľadaniu.</p>
 
     <?php if (!$movies) { ?>
         <div class="placeholder"><p>Zoznam je zatiaľ prázdny.</p></div>
@@ -47,7 +60,9 @@ use App\Models\Movie;
     <ul class="movie-list">
         <?php foreach ($movies as $movie) { ?>
             <?php $rating = $movie->rating ?? 0; ?>
-            <li class="movie">
+            <li class="movie" data-title="<?= e($movie->title) ?>" data-year="<?= (int)$movie->year ?>"
+                data-rating="<?= (int)$movie->rating ?>" data-genres="<?= e($movie->genres) ?>"
+                data-note="<?= e($movie->note) ?>">
                 <div class="poster" role="img" aria-label="Plagát filmu <?= e($movie->title) ?>"></div>
                 <div class="info">
                     <h2><?= e($movie->title) ?> <span class="year">(<?= e($movie->year) ?>)</span></h2>
@@ -71,7 +86,7 @@ use App\Models\Movie;
                 <div class="actions">
                     <a class="btn btn-small" href="<?= $link->url('watchlist.edit', ['id' => $movie->id]) ?>">Upraviť</a>
                     <form method="post" action="<?= $link->url('watchlist.delete') ?>"
-                          onsubmit="return confirm('Naozaj odstrániť tento film?');">
+                          data-confirm="Naozaj odstrániť tento film?">
                         <input type="hidden" name="id" value="<?= (int)$movie->id ?>">
                         <button class="btn btn-small btn-danger" type="submit">✕ Odstrániť</button>
                     </form>

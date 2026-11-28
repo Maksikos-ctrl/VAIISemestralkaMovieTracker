@@ -35,7 +35,7 @@
             <div class="actions">
                 <a class="btn btn-small" href="<?= $link->url('collection.edit', ['id' => $collection->id]) ?>">Upraviť</a>
                 <form method="post" action="<?= $link->url('collection.delete') ?>"
-                      onsubmit="return confirm('Odstrániť kolekciu? Filmy v nej ostanú v zozname.');">
+                      data-confirm="Odstrániť kolekciu? Filmy v nej ostanú v zozname.">
                     <input type="hidden" name="id" value="<?= (int)$collection->id ?>">
                     <button class="btn btn-small btn-danger" type="submit">✕ Odstrániť</button>
                 </form>

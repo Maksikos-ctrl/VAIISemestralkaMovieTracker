@@ -27,6 +27,7 @@ $current = isset($_GET['c']) && is_string($_GET['c']) && trim($_GET['c']) !== ''
     <link rel="manifest" href="<?= $link->asset('favicons/site.webmanifest') ?>">
     <link rel="shortcut icon" href="<?= $link->asset('favicons/favicon.ico') ?>">
     <link rel="stylesheet" href="<?= $link->asset('css/movietracker.css') ?>">
+    <script src="<?= $link->asset('js/movietracker.js') ?>" defer></script>
 </head>
 <body>
 
