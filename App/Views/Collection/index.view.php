@@ -6,11 +6,15 @@
  */
 
 /** @var \App\Models\Collection[] $collections */
+/** @var int $userId */
+/** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
 ?>
 <div class="page-head">
     <h1>Kolekcie</h1>
-    <a class="btn btn-primary" href="<?= $link->url('collection.create') ?>">+ Pridať kolekciu</a>
+    <?php if ($user->isAdmin()) { ?>
+        <a class="btn btn-primary" href="<?= $link->url('collection.create') ?>">+ Pridať kolekciu</a>
+    <?php } ?>
 </div>
 
 <?php if (!$collections) { ?>
@@ -19,7 +23,7 @@
 
 <div class="card-grid">
     <?php foreach ($collections as $collection) { ?>
-        <?php $movies = $collection->getMovies(); ?>
+        <?php $movies = $collection->getMovies($userId); ?>
         <article class="card">
             <h2><?= e($collection->name) ?> <span class="year">(<?= count($movies) ?>)</span></h2>
             <p><?= e($collection->description) ?></p>
@@ -32,6 +36,7 @@
             <?php } else { ?>
                 <p><small>Kolekcia je prázdna. Film do nej pridáš vo formulári filmu.</small></p>
             <?php } ?>
+            <?php if ($user->isAdmin()) { ?>
             <div class="actions">
                 <a class="btn btn-small" href="<?= $link->url('collection.edit', ['id' => $collection->id]) ?>">Upraviť</a>
                 <form method="post" action="<?= $link->url('collection.delete') ?>"
@@ -40,6 +45,7 @@
                     <button class="btn btn-small btn-danger" type="submit">✕ Odstrániť</button>
                 </form>
             </div>
+            <?php } ?>
         </article>
     <?php } ?>
 </div>

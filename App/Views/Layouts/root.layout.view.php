@@ -45,18 +45,22 @@ $current = isset($_GET['c']) && is_string($_GET['c']) && trim($_GET['c']) !== ''
             <nav class="main-nav" aria-label="Hlavná navigácia">
                 <ul>
                     <li><a href="<?= $link->url('home.index') ?>"<?= $current === 'home' ? ' aria-current="page"' : '' ?>>Katalóg</a></li>
-                    <li><a href="<?= $link->url('watchlist.index') ?>"<?= $current === 'watchlist' ? ' aria-current="page"' : '' ?>>Môj zoznam</a></li>
-                    <li><a href="<?= $link->url('collection.index') ?>"<?= $current === 'collection' ? ' aria-current="page"' : '' ?>>Kolekcie</a></li>
-                    <li><a href="#">Profil</a></li>
+                    <?php if ($user->isLoggedIn()) { ?>
+                        <li><a href="<?= $link->url('watchlist.index') ?>"<?= $current === 'watchlist' ? ' aria-current="page"' : '' ?>>Môj zoznam</a></li>
+                        <li><a href="<?= $link->url('collection.index') ?>"<?= $current === 'collection' ? ' aria-current="page"' : '' ?>>Kolekcie</a></li>
+                        <?php if ($user->isAdmin()) { ?>
+                            <li><a href="<?= $link->url('admin.index') ?>"<?= $current === 'admin' ? ' aria-current="page"' : '' ?>>Správa</a></li>
+                        <?php } ?>
+                    <?php } ?>
                 </ul>
             </nav>
             <div class="auth">
                 <?php if ($user->isLoggedIn()) { ?>
-                    <span class="user-chip">👤 <?= e($user->getName()) ?></span>
+                    <span class="user-chip">👤 <?= e($user->getName()) ?><?= $user->isAdmin() ? ' (admin)' : '' ?></span>
                     <a class="btn" href="<?= $link->url('auth.logout') ?>">Odhlásiť</a>
                 <?php } else { ?>
                     <a class="btn" href="<?= App\Configuration::LOGIN_URL ?>">Prihlásiť sa</a>
-                    <a class="btn btn-primary" href="#">Registrovať</a>
+                    <a class="btn btn-primary" href="<?= $link->url('auth.register') ?>">Registrovať</a>
                 <?php } ?>
             </div>
         </div>

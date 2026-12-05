@@ -80,3 +80,11 @@ Hlavným účelom je poskytnúť katalóg filmov, ku ktorému môže každý reg
 - Štatistiky pozerania s grafmi (napr. Chart.js).
 - Napojenie na externé API s dátami o filmoch (napr. TMDB) na predvyplnenie údajov.
 - Odporúčanie filmov podľa obľúbených žánrov.
+## Testovacie účty
+
+| Používateľské meno | Heslo | Rola |
+|---|---|---|
+| `admin` | `Admin123!` | admin (správa kolekcií a používateľov) |
+| `user` | `User123!` | user (vlastný zoznam filmov) |
+
+Databáza sa inicializuje skriptami v `docker/sql` (vrátane testovacích účtov). Po zmene schémy treba spustiť `docker compose down -v`.

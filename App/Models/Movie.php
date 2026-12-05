@@ -27,6 +27,8 @@ class Movie extends Model
     public ?string $note = '';
     /** Cudzí kľúč na kolekciu (1:N), null = film nie je v žiadnej kolekcii. */
     public ?int $collectionId = null;
+    /** Cudzí kľúč na vlastníka filmu (1:N), každý film patrí jednému používateľovi. */
+    public ?int $userId = null;
 
     /**
      * Kolekcia, do ktorej film patrí (alebo null).

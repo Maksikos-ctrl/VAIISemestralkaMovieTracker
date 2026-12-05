@@ -18,12 +18,25 @@ use Framework\Http\Responses\Response;
 class CollectionController extends BaseController
 {
     /**
+     * Zoznam kolekcií vidí každý prihlásený používateľ. Vytvárať, upravovať a mazať môže iba admin.
+     * Server kontroluje rolu vždy – skrytie tlačidiel v pohľade by samo nestačilo.
+     */
+    public function authorize(Request $request, string $action): bool
+    {
+        if ($action === 'index') {
+            return $this->user->isLoggedIn();
+        }
+        return $this->user->isLoggedIn() && $this->user->isAdmin();
+    }
+
+    /**
      * READ – zoznam kolekcií aj s filmami, ktoré do nich patria.
      */
     public function index(Request $request): Response
     {
         $collections = Collection::getAll(null, [], 'name');
-        return $this->html(compact('collections'));
+        $userId = $this->user->getId();
+        return $this->html(compact('collections', 'userId'));
     }
 
     /**

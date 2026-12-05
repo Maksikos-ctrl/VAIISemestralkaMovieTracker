@@ -19,12 +19,15 @@ class Collection extends Model
     public ?string $description = '';
 
     /**
-     * Filmy patriace do tejto kolekcie (cudzí kľúč movies.collectionId).
+     * Filmy patriace do tejto kolekcie (cudzí kľúč movies.collectionId), voliteľne iba filmy jedného používateľa.
      *
      * @return Movie[]
      */
-    public function getMovies(): array
+    public function getMovies(?int $userId = null): array
     {
-        return $this->getAllRelated(Movie::class);
+        if ($userId === null) {
+            return $this->getAllRelated(Movie::class);
+        }
+        return $this->getAllRelated(Movie::class, null, 'userId = ?', [$userId]);
     }
 }

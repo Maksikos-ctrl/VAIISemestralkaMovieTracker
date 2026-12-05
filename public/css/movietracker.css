@@ -420,3 +420,7 @@ a.tab.active { color: #fff; }
 .hint { color: #666; }
 .hint.warn { color: var(--primary); font-weight: 600; }
 .movie[hidden], .placeholder[hidden] { display: none; }
+
+/* ===== Autentifikácia a správa ===== */
+.user-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.user-table th, .user-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }

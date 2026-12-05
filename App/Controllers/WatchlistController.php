@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\Collection;
 use App\Models\Movie;
 use Framework\Core\BaseController;
+use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
@@ -19,25 +20,55 @@ use Framework\Http\Responses\Response;
 class WatchlistController extends BaseController
 {
     /**
+     * Celý zoznam filmov je dostupný iba prihlásenému používateľovi (neprihlásený je presmerovaný na prihlásenie).
+     */
+    public function authorize(Request $request, string $action): bool
+    {
+        return $this->user->isLoggedIn();
+    }
+
+    /**
+     * Nájde film podľa id a overí, že patrí prihlásenému používateľovi.
+     * Cudzí alebo neexistujúci film vyvolá chybu 403 / 404, aj keď niekto zadá URL ručne.
+     *
+     * @throws HttpException
+     */
+    private function findOwnMovie(mixed $id): Movie
+    {
+        $movie = Movie::getOne($id);
+        if ($movie === null) {
+            throw new HttpException(404, 'Film neexistuje.');
+        }
+        if ($movie->userId !== $this->user->getId()) {
+            throw new HttpException(403, 'Tento film nepatrí vám.');
+        }
+        return $movie;
+    }
+
+    /**
      * READ – zoznam filmov z databázy, voliteľne filtrovaný podľa stavu (?status=...).
      */
     public function index(Request $request): Response
     {
+        $userId = $this->user->getId();
         $filter = $request->get('status');
         if (is_string($filter) && in_array($filter, Movie::STATUSES, true)) {
-            $movies = Movie::getAll('status = ?', [$filter], 'id DESC');
+            $movies = Movie::getAll('userId = ? AND status = ?', [$userId, $filter], 'id DESC');
         } else {
             $filter = null;
-            $movies = Movie::getAll(null, [], 'id DESC');
+            $movies = Movie::getAll('userId = ?', [$userId], 'id DESC');
         }
 
         // Štatistiky pre hlavičku stránky
         $counts = [];
         foreach (Movie::STATUSES as $status) {
-            $counts[$status] = Movie::getCount('status = ?', [$status]);
+            $counts[$status] = Movie::getCount('userId = ? AND status = ?', [$userId, $status]);
         }
-        $total = Movie::getCount();
-        $rated = Movie::executeRawSQL('SELECT AVG(rating) AS avg FROM movies WHERE rating IS NOT NULL');
+        $total = Movie::getCount('userId = ?', [$userId]);
+        $rated = Movie::executeRawSQL(
+            'SELECT AVG(rating) AS avg FROM movies WHERE rating IS NOT NULL AND userId = ?',
+            [$userId]
+        );
         $average = $rated[0]['avg'] ?? null;
 
         return $this->html(compact('movies', 'filter', 'counts', 'total', 'average'));
@@ -54,6 +85,7 @@ class WatchlistController extends BaseController
         if ($request->isPost()) {
             $errors = $this->fillAndValidate($movie, $request);
             if (!$errors) {
+                $movie->userId = $this->user->getId(); // vlastník je vždy prihlásený používateľ
                 $movie->save();
                 return $this->redirect($this->url('watchlist.index'));
             }
@@ -67,10 +99,7 @@ class WatchlistController extends BaseController
      */
     public function edit(Request $request): Response
     {
-        $movie = Movie::getOne($request->get('id'));
-        if ($movie === null) {
-            return $this->redirect($this->url('watchlist.index'));
-        }
+        $movie = $this->findOwnMovie($request->get('id'));
         $errors = [];
 
         if ($request->isPost()) {
@@ -90,8 +119,7 @@ class WatchlistController extends BaseController
     public function delete(Request $request): Response
     {
         if ($request->isPost()) {
-            $movie = Movie::getOne($request->post('id'));
-            $movie?->delete();
+            $this->findOwnMovie($request->post('id'))->delete();
         }
         return $this->redirect($this->url('watchlist.index'));
     }

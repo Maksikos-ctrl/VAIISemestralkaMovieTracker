@@ -1,40 +1,30 @@
 <?php
 
+/**
+ * Pohľad: prihlasovací formulár.
+ * Čiastočne vygenerované pomocou AI (Claude), upravené.
+ */
+
 /** @var string|null $message */
 /** @var \Framework\Support\LinkGenerator $link */
-/** @var \Framework\Support\View $view */
-
-$view->setLayout('auth');
 ?>
-
-<div class="container">
-    <div class="row">
-        <div class="col-sm-9 col-md-7 col-lg-5 mx-auto">
-            <div class="card card-signin my-5">
-                <div class="card-body">
-                    <h5 class="card-title text-center">Username</h5>
-                    <div class="text-center text-danger mb-3">
-                        <?= e($message ?? null) ?>
-                    </div>
-                    <form class="form-signin" method="post" action="<?= $link->url("login") ?>">
-                        <div class="form-label-group mb-3">
-                            <label for="username" class="form-label">Username</label>
-                            <input name="username" type="text" id="username" class="form-control" placeholder="Username"
-                                   required autofocus>
-                        </div>
-
-                        <div class="form-label-group mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input name="password" type="password" id="password" class="form-control"
-                                   placeholder="Password" required>
-                        </div>
-                        <div class="text-center">
-                            <button class="btn btn-primary" type="submit" name="submit">Log in
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="page-head">
+    <h1>Prihlásenie</h1>
 </div>
+
+<?php if ($message) { ?>
+    <div class="card form-errors" role="alert"><?= e($message) ?></div>
+<?php } ?>
+
+<form class="card movie-form" method="post" action="<?= $link->url('auth.login') ?>">
+    <label for="username">Používateľské meno</label>
+    <input id="username" name="username" type="text" maxlength="30" required autofocus>
+
+    <label for="password">Heslo</label>
+    <input id="password" name="password" type="password" required>
+
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit" name="submit">Prihlásiť sa</button>
+        <a class="btn" href="<?= $link->url('auth.register') ?>">Vytvoriť účet</a>
+    </div>
+</form>
